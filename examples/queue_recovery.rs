@@ -87,38 +87,34 @@ impl Queue {
     }
 }
 
-fn replay(label: &str, proposal: &str) -> Verdict {
-    let mut queue = Queue::new();
-    println!("scenario={label} proposal_origin=simulated");
-    let mut rejection = None;
+fn execute(queue: &mut Queue, proposal: &str) -> Result<(), &'static str> {
     for (step, action) in proposal.split_whitespace().enumerate() {
         if step == BUDGET {
-            rejection = Some("action budget exhausted");
-            break;
+            return Err("action budget exhausted");
         }
-        let Some(job) = queue.current else {
-            rejection = Some("action after queue completion");
-            break;
-        };
+        let job = queue.current.ok_or("action after queue completion")?;
         println!(
             "step={} {} action={action:?}",
             step + 1,
             queue.observation(job)
         );
-        if let Err(reason) = queue.apply_action(job, action) {
-            rejection = Some(reason);
-            break;
-        }
+        queue.apply_action(job, action)?;
         if step + 1 == BUDGET && queue.current.is_some() {
-            rejection = Some("action budget exhausted");
-            break;
+            return Err("action budget exhausted");
         }
     }
+    Ok(())
+}
+
+fn replay(label: &str, proposal: &str) -> Verdict {
+    let mut queue = Queue::new();
+    println!("scenario={label} proposal_origin=simulated");
+    let result = execute(&mut queue, proposal);
 
     let counts = [0, 1, 2, 3].map(|id| queue.effects.iter().filter(|&&(job, _)| job == id).count());
-    let verdict = match rejection {
-        Some(reason) => Verdict::Reject(reason.into()),
-        None => queue.verify(),
+    let verdict = match result {
+        Err(reason) => Verdict::Reject(reason.into()),
+        Ok(()) => queue.verify(),
     };
     println!(
         "queue_empty={} completed={:?} effect_counts_by_job_0_to_3={counts:?} verdict={verdict:?}",
@@ -129,7 +125,7 @@ fn replay(label: &str, proposal: &str) -> Verdict {
 }
 
 fn main() {
-    let args: Vec<_> = std::env::args().skip(1).collect();
+    let args: Vec<_> = std::env::args_os().skip(1).collect();
     match args.as_slice() {
         [mode] if mode == "--task" => {
             print!("{TASK}");
@@ -140,6 +136,10 @@ fn main() {
             }
         }
         [mode, proposal] if mode == "--score" => {
+            let Some(proposal) = proposal.to_str() else {
+                eprintln!("Proposal must be Unicode text.");
+                std::process::exit(2);
+            };
             let verdict = replay("submitted", proposal);
             println!("reward={}", u8::from(verdict == Verdict::Pass));
         }
