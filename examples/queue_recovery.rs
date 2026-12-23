@@ -48,6 +48,24 @@ impl Queue {
         )
     }
 
+    fn apply_action(&mut self, job: Job, action: &str) -> Result<(), &'static str> {
+        match action {
+            "ack" => {
+                self.completed.push(job.id);
+                self.advance();
+            }
+            "wait" => {}
+            _ => {
+                let value = action
+                    .strip_prefix("record:")
+                    .and_then(|value| value.parse().ok())
+                    .ok_or("invalid action")?;
+                self.effects.push((job.id, value));
+            }
+        }
+        Ok(())
+    }
+
     fn verify(&self) -> Verdict {
         if self.completed.as_slice() != EXPECTED.map(|(id, _)| id) {
             return Verdict::Reject("incomplete queue".into());
@@ -87,22 +105,9 @@ fn replay(label: &str, proposal: &str) -> Verdict {
             step + 1,
             queue.observation(job)
         );
-        match action {
-            "ack" => {
-                queue.completed.push(job.id);
-                queue.advance();
-            }
-            "wait" => {}
-            _ => match action
-                .strip_prefix("record:")
-                .and_then(|value| value.parse().ok())
-            {
-                Some(value) => queue.effects.push((job.id, value)),
-                None => {
-                    rejection = Some("invalid action");
-                    break;
-                }
-            },
+        if let Err(reason) = queue.apply_action(job, action) {
+            rejection = Some(reason);
+            break;
         }
         if step + 1 == BUDGET && queue.current.is_some() {
             rejection = Some("action budget exhausted");

@@ -35,7 +35,7 @@ Hash UTF-8 text after reading it as lines and joining those lines with LF, witho
 | Candidate evidence section | `4bb92db681369ded74e5b917ded5da0151c7bfe8b3d142a2a8e2a78188978fb1` |
 | Negative-control evidence section | `7d38646c5fb531701442b7d88538c843790e2600350d80eeeff96a81d0cad822` |
 | Full verifier replay | `e498da2fddc9478de030ca8625323ec23c1b7978656ce83d9387dec2b0d2836e` |
-| Verifier source (`examples/queue_recovery.rs`) | `9b91df148c12461880f3ba56fb748035f4c545d8d74739ce9ffa24759459dc44` |
+| Verifier source (`examples/queue_recovery.rs`) | `16e4d92aea88e006a8b70d8ebdacffa070e31c32cc692fb7da9973bfc4645561` |
 
 ## Shared pipeline compatibility
 
