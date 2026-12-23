@@ -124,6 +124,25 @@ fn replay(label: &str, proposal: &str) -> Verdict {
     verdict
 }
 
+fn run_fixture_suite() {
+    println!("candidate evidence");
+    assert_eq!(replay("authored-demonstration", DEMO), Verdict::Pass);
+    println!("negative-control evidence");
+    let mut cases = NEGATIVES.lines();
+    for (label, reason) in [
+        ("lost-effect", "lost effect for job 0"),
+        ("duplicate-effect", "duplicate effect for job 1"),
+        ("budget-exhausted", "action budget exhausted"),
+        ("wrong-value", "wrong effect value for job 0"),
+    ] {
+        let (name, proposal) = cases.next().unwrap().split_once('|').unwrap();
+        assert_eq!(name, label);
+        assert_eq!(replay(name, proposal), Verdict::Reject(reason.into()));
+    }
+    assert_eq!(cases.next(), None);
+    println!("passed=1 rejected=4 unverified=0");
+}
+
 fn main() {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     match args.as_slice() {
@@ -143,24 +162,7 @@ fn main() {
             let verdict = replay("submitted", proposal);
             println!("reward={}", u8::from(verdict == Verdict::Pass));
         }
-        [] => {
-            println!("candidate evidence");
-            assert_eq!(replay("authored-demonstration", DEMO), Verdict::Pass);
-            println!("negative-control evidence");
-            let mut cases = NEGATIVES.lines();
-            for (label, reason) in [
-                ("lost-effect", "lost effect for job 0"),
-                ("duplicate-effect", "duplicate effect for job 1"),
-                ("budget-exhausted", "action budget exhausted"),
-                ("wrong-value", "wrong effect value for job 0"),
-            ] {
-                let (name, proposal) = cases.next().unwrap().split_once('|').unwrap();
-                assert_eq!(name, label);
-                assert_eq!(replay(name, proposal), Verdict::Reject(reason.into()));
-            }
-            assert_eq!(cases.next(), None);
-            println!("passed=1 rejected=4 unverified=0");
-        }
+        [] => run_fixture_suite(),
         _ => {
             eprintln!("Usage: queue_recovery [--task | --score \"<actions>\"]");
             std::process::exit(2);
