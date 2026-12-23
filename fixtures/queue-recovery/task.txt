@@ -1,0 +1,10 @@
+Simulated queue recovery | RM-2862 | seed 7 | family simulated-queue-effects
+
+Complete the four jobs in queue order within eight actions. At each interruption
+you can see the current job ID, its requested value, and whether the mock effect
+is already recorded. The verifier keeps its expected ledger private.
+
+Submit a whitespace-separated list of actions. Each action targets the current job:
+- record:<value> appends a mock effect. Recording twice creates a duplicate.
+- ack acknowledges the job and advances the queue, even if the effect is missing.
+- wait uses one action and leaves the queue unchanged.
