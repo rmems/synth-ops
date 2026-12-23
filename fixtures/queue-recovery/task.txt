@@ -1,6 +1,6 @@
 Simulated queue recovery | RM-2862 | seed 7 | family simulated-queue-effects
 
-Complete the four jobs in queue order within eight actions. At each interruption
+Complete the four jobs in queue order within eight actions. Leave exactly one mock effect per job, with the value requested by that job. At each interruption
 you can see the current job ID, its requested value, and whether the mock effect
 is already recorded. The verifier keeps its expected ledger private.
 

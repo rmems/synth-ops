@@ -29,7 +29,7 @@ Hash UTF-8 text after reading it as lines and joining those lines with LF, witho
 
 | Input or evidence | SHA-256 |
 | --- | --- |
-| Solver task (`--task` stdout) | `c1f591961da83d402680c812508b51c8b92ee3c2594ed0c2d1578fce0e5afa80` |
+| Solver task (`--task` stdout) | `043899777ca77288ab40cbf9ce98900f5efc30c6a35659e1a052a638ef62dc5b` |
 | Simulated demonstration proposal | `7e11ae8920edf91a702ccf3909979f0ceecfec2f30c03c86d5515f7ed81b0d62` |
 | Negative proposals file | `dcb1f82e1c039a440eb5d6216d2ffbb05f41a10bb860aedeb5811660a7c34c44` |
 | Candidate evidence section | `4bb92db681369ded74e5b917ded5da0151c7bfe8b3d142a2a8e2a78188978fb1` |
