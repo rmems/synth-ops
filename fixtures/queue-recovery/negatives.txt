@@ -1,0 +1,4 @@
+lost-effect|ack ack record:3 ack ack
+duplicate-effect|record:7 ack record:0 ack record:3 ack ack
+budget-exhausted|wait wait wait wait wait wait wait wait record:7 ack ack record:3 ack ack
+wrong-value|record:8 ack ack record:3 ack ack
